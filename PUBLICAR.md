@@ -7,36 +7,37 @@ sirve.
 
 - **Producción:** https://segundaoportunida.com
 - **Netlify siteId:** `cb3a4e3c-efdc-4fac-acc3-26ccbb19bbca`
-- **Despliegue:** ver abajo. **Desde una sesión de Claude no se puede desplegar
-  directamente**: la red de la sesión solo permite registros de paquetes y
-  GitHub, y toda conexión a `api.netlify.com` y a `netlify-mcp.netlify.app` se
-  rechaza con un 403 del proxy de salida. Comprobado el 8 de diciembre de 2026.
+## Cómo se publica
 
-### Cómo se publica, entonces
+**Despliegue continuo desde este repositorio, activo desde el 8 de diciembre de
+2026.** El proyecto de Netlify está conectado a `PETERMIA/segundaoportunida-web`,
+rama `main`, sin comando de compilación y con directorio de publicación `.`.
 
-Por orden de preferencia:
+Eso significa que **basta con hacer push a `main`**: Netlify compila y publica
+sola en menos de un minuto. No hay que preparar ningún directorio, ni generar
+ZIP, ni llamar a `deploy-site`.
 
-1. **Lo recomendable: conectar este repositorio a Netlify.** En el panel de
-   Netlify, en el proyecto `segundaoportunida`, *Site configuration → Build &
-   deploy → Link repository*, y elegir `PETERMIA/segundaoportunida-web` (rama
-   `main`, sin comando de compilación, directorio de publicación `.`). A partir
-   de ahí, cada `push` a `main` despliega solo y no hace falta tocar nada más.
-   Es un ajuste que se hace una vez.
-2. **Añadir los dominios de Netlify a la lista permitida** de la sesión, en
-   claude.ai → Ajustes → Capacidades (en plan de equipo, lo hace el
-   administrador). Con `api.netlify.com` y `netlify-mcp.netlify.app`
-   permitidos, el despliegue desde la sesión funciona.
-3. **Subida manual:** generar un ZIP del directorio de publicación y arrastrarlo
-   al panel de Netlify. Es lo que se venía haciendo.
+Comprobar después que el despliegue salió del commit correcto, con la operación
+`get-deploy-for-site` del conector de Netlify: el campo `commit_ref` tiene que
+coincidir con tu commit y `manual_deploy` tiene que ser `false`.
 
-Mientras no esté hecho el punto 1 o el 2, **el trabajo se entrega como archivos
-y lo sube una persona**. Un commit en GitHub no publica nada por sí solo.
+> **Aviso para sesiones de Claude:** la red de una sesión solo alcanza registros
+> de paquetes y GitHub. `api.netlify.com` y `netlify-mcp.netlify.app` devuelven
+> 403 en el proxy de salida, así que `deploy-site` por línea de comandos no
+> funciona. No hace falta: el push ya despliega. El conector de Netlify sí
+> funciona para *consultar* el estado.
+
+### Archivos que no deben servirse
+
+Como se despliega el repositorio entero, `_redirects` manda a la home todo lo
+que es documentación interna (`PUBLICAR.md`, `.gitignore`). Si añades otro
+archivo de uso interno, añádelo también ahí.
 
 ### Preparar el directorio de publicación
 
 No se despliega el repositorio tal cual: `.git`, `.gitignore` y este propio
 `PUBLICAR.md` no deben acabar en la web. Copia solo los archivos del sitio a un
-directorio limpio y despliega desde ahí:
+subir a mano desde el panel de Netlify.
 
 ```bash
 mkdir -p /tmp/deploy && rm -rf /tmp/deploy/*
