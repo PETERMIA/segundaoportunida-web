@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.segundaoportunida.com/sitemap.xml
+Sitemap: https://segundaoportunida.com/sitemap.xml
