@@ -7,8 +7,30 @@ sirve.
 
 - **Producción:** https://segundaoportunida.com
 - **Netlify siteId:** `cb3a4e3c-efdc-4fac-acc3-26ccbb19bbca`
-- **Despliegue:** manual, con la operación `deploy-site` del conector de Netlify
-  sobre un directorio de publicación preparado aparte (ver abajo).
+- **Despliegue:** ver abajo. **Desde una sesión de Claude no se puede desplegar
+  directamente**: la red de la sesión solo permite registros de paquetes y
+  GitHub, y toda conexión a `api.netlify.com` y a `netlify-mcp.netlify.app` se
+  rechaza con un 403 del proxy de salida. Comprobado el 8 de diciembre de 2026.
+
+### Cómo se publica, entonces
+
+Por orden de preferencia:
+
+1. **Lo recomendable: conectar este repositorio a Netlify.** En el panel de
+   Netlify, en el proyecto `segundaoportunida`, *Site configuration → Build &
+   deploy → Link repository*, y elegir `PETERMIA/segundaoportunida-web` (rama
+   `main`, sin comando de compilación, directorio de publicación `.`). A partir
+   de ahí, cada `push` a `main` despliega solo y no hace falta tocar nada más.
+   Es un ajuste que se hace una vez.
+2. **Añadir los dominios de Netlify a la lista permitida** de la sesión, en
+   claude.ai → Ajustes → Capacidades (en plan de equipo, lo hace el
+   administrador). Con `api.netlify.com` y `netlify-mcp.netlify.app`
+   permitidos, el despliegue desde la sesión funciona.
+3. **Subida manual:** generar un ZIP del directorio de publicación y arrastrarlo
+   al panel de Netlify. Es lo que se venía haciendo.
+
+Mientras no esté hecho el punto 1 o el 2, **el trabajo se entrega como archivos
+y lo sube una persona**. Un commit en GitHub no publica nada por sí solo.
 
 ### Preparar el directorio de publicación
 
