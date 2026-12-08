@@ -8,7 +8,20 @@ sirve.
 - **Producción:** https://segundaoportunida.com
 - **Netlify siteId:** `cb3a4e3c-efdc-4fac-acc3-26ccbb19bbca`
 - **Despliegue:** manual, con la operación `deploy-site` del conector de Netlify
-  sobre el directorio completo del repositorio.
+  sobre un directorio de publicación preparado aparte (ver abajo).
+
+### Preparar el directorio de publicación
+
+No se despliega el repositorio tal cual: `.git`, `.gitignore` y este propio
+`PUBLICAR.md` no deben acabar en la web. Copia solo los archivos del sitio a un
+directorio limpio y despliega desde ahí:
+
+```bash
+mkdir -p /tmp/deploy && rm -rf /tmp/deploy/*
+cd /home/claude/segundaoportunida-web
+cp *.html *.webp *.png *.jpg *.mp4 *.xml *.txt /tmp/deploy/
+ls /tmp/deploy | wc -l    # tienen que ser 31 (29 originales + los que hayas añadido)
+```
 
 ## ⚠️ Lo único que no se puede hacer mal
 
