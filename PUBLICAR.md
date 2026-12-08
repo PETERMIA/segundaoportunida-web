@@ -1,66 +1,27 @@
 # Cómo publicar en segundaoportunida.com
 
-Web del despacho **Aserjuris** (Pedro Jesús Palma Mañas, abogado y administrador
-concursal, Colegio de Abogados de Almería). Sitio estático, sin framework ni
+Web del despacho **Aserjuris** (Almería). Sitio estático, sin framework ni
 proceso de compilación: lo que hay en este repositorio es exactamente lo que se
-sirve.
+sirve en https://segundaoportunida.com.
 
-- **Producción:** https://segundaoportunida.com
-- **Netlify siteId:** `cb3a4e3c-efdc-4fac-acc3-26ccbb19bbca`
 ## Cómo se publica
 
-**Despliegue continuo desde este repositorio, activo desde el 8 de diciembre de
-2026.** El proyecto de Netlify está conectado a `PETERMIA/segundaoportunida-web`,
-rama `main`, sin comando de compilación y con directorio de publicación `.`.
+**Despliegue continuo desde este repositorio.** El proyecto de Netlify está
+conectado a la rama `main`, sin comando de compilación y con directorio de
+publicación `.`. Basta con hacer push a `main`: Netlify compila y publica sola
+en menos de un minuto.
 
-Eso significa que **basta con hacer push a `main`**: Netlify compila y publica
-sola en menos de un minuto. No hay que preparar ningún directorio, ni generar
-ZIP, ni llamar a `deploy-site`.
+Después, comprobar que el despliegue salió del commit correcto: su `commit_ref`
+tiene que coincidir, y `manual_deploy` tiene que ser `false`.
 
-Comprobar después que el despliegue salió del commit correcto, con la operación
-`get-deploy-for-site` del conector de Netlify: el campo `commit_ref` tiene que
-coincidir con tu commit y `manual_deploy` tiene que ser `false`.
+> Desde una sesión de Claude no se puede desplegar a mano: `api.netlify.com` y
+> `netlify-mcp.netlify.app` quedan fuera de la red permitida. No hace falta, el
+> push ya despliega. El conector de Netlify sí sirve para *consultar* el estado.
 
-> **Aviso para sesiones de Claude:** la red de una sesión solo alcanza registros
-> de paquetes y GitHub. `api.netlify.com` y `netlify-mcp.netlify.app` devuelven
-> 403 en el proxy de salida, así que `deploy-site` por línea de comandos no
-> funciona. No hace falta: el push ya despliega. El conector de Netlify sí
-> funciona para *consultar* el estado.
+### Archivos que no se sirven
 
-### Archivos que no deben servirse
-
-Como se despliega el repositorio entero, `_redirects` manda a la home todo lo
-que es documentación interna (`PUBLICAR.md`, `.gitignore`). Si añades otro
-archivo de uso interno, añádelo también ahí.
-
-### Preparar el directorio de publicación
-
-No se despliega el repositorio tal cual: `.git`, `.gitignore` y este propio
-`PUBLICAR.md` no deben acabar en la web. Copia solo los archivos del sitio a un
-subir a mano desde el panel de Netlify.
-
-```bash
-mkdir -p /tmp/deploy && rm -rf /tmp/deploy/*
-cd /home/claude/segundaoportunida-web
-cp *.html *.webp *.png *.jpg *.mp4 *.xml *.txt /tmp/deploy/
-ls /tmp/deploy | wc -l    # tienen que ser 31 (29 originales + los que hayas añadido)
-```
-
-## ⚠️ Lo único que no se puede hacer mal
-
-**Netlify sustituye el sitio entero en cada despliegue.** No añade archivos: los
-reemplaza todos. Desplegar un directorio incompleto borra la web.
-
-Antes de cada despliegue, comprueba que el directorio tiene **los 29 archivos
-del sitio** (el repositorio tiene además `.gitignore` y este `PUBLICAR.md`, que
-no cuentan y no molestan):
-
-```bash
-ls | wc -l
-ls index.html video-aserjuris.mp4 logo-aserjuris.png equipo-*.webp sitemap.xml
-```
-
-Si falta cualquiera de ellos, **no despliegues**.
+`_redirects` manda a la home la documentación interna (`PUBLICAR.md`,
+`.gitignore`). Si añades otro archivo de uso interno, añádelo también ahí.
 
 ## Estructura
 
@@ -87,54 +48,56 @@ pesan y por eso un artículo nuevo se hace copiando otro, nunca desde cero.
 
 ## Añadir un artículo
 
-1. **Copia una plantilla.** `supremo-deuda-publica-2026.html` es la referencia
-   más reciente y la mejor base para una novedad jurisprudencial.
+1. **Copia una plantilla.** `revocacion-exoneracion-ocultacion.html` es el
+   modelo más completo y el que lleva bien puesta la fecha.
 
 2. **Nombre del archivo:** minúsculas con guiones, descriptivo, sin fecha salvo
-   que la novedad la necesite. Ejemplo: `revocacion-exoneracion-ocultacion.html`.
+   que la novedad la necesite.
 
-3. **En el `<head>`, cambia:**
-   - `<title>` — 55-60 caracteres, con el término por el que se busca.
-   - `<meta name="description">` — 150-160 caracteres.
-   - `<link rel="canonical">` — la URL nueva.
-   - Las etiquetas `og:` y `twitter:` (título, descripción, url).
-   - El bloque JSON-LD `Article`: `headline`, `description`, `datePublished`,
-     `dateModified` y `mainEntityOfPage`.
+3. **En el `<head>`, cambia:** `<title>` (55-60 caracteres), la meta
+   description (150-160), el `<link rel="canonical">`, las etiquetas `og:` y
+   `twitter:`, y el bloque JSON-LD `Article` (`headline`, `description`,
+   `datePublished`, `dateModified`, `mainEntityOfPage`).
 
 4. **En el cuerpo:** el `<h1>`, el subtítulo y el contenido.
 
-5. **Enlázalo desde la home.** En `index.html`, dentro de `<div class="posts">`,
-   añade la tarjeta como **primera** del bloque:
+5. **La fecha de publicación va en cuatro sitios:**
+   - al final del `<p class="post-meta">`: ` · <time datetime="AAAA-MM-DD">8 de diciembre de 2026</time>`
+   - `datePublished` y `dateModified` en el JSON-LD
+   - en la tarjeta de la home, antes del `<span class="post-more">`:
+     `<time class="post-date" datetime="AAAA-MM-DD">8 dic 2026</time>`
+   - el `<lastmod>` del `sitemap.xml`
+
+   Al actualizar un artículo antiguo se cambia `dateModified` y `lastmod`, pero
+   **no** `datePublished`.
+
+6. **Enlázalo desde la home.** En `index.html`, dentro de `<div class="posts">`,
+   como **primera** tarjeta del bloque:
 
    ```html
    <a class="post reveal" href="/NOMBRE.html">
      <span class="post-tag">Novedad · 2026</span>
      <h3>TITULAR</h3>
      <p>DOS LÍNEAS DE RESUMEN</p>
+     <time class="post-date" datetime="AAAA-MM-DD">8 dic 2026</time>
      <span class="post-more">Leer artículo →</span>
    </a>
    ```
 
-6. **Añádelo al `sitemap.xml`**, con la fecha de hoy, y actualiza también el
-   `lastmod` de la home:
+7. **Añádelo al `sitemap.xml`** con `<priority>0.9</priority>` y actualiza el
+   `lastmod` de la home.
 
-   ```xml
-   <url><loc>https://www.segundaoportunida.com/NOMBRE.html</loc><lastmod>AAAA-MM-DD</lastmod><priority>0.9</priority></url>
-   ```
-
-7. **Commit, push y despliegue** (con la comprobación de los 29 archivos antes).
-
-8. **Comprueba** que la URL nueva responde y que la home enlaza a ella.
+8. **Commit y push.** Y comprueba que la URL nueva responde.
 
 ## Reglas editoriales
 
-Esto lo firma un abogado en ejercicio. Las reglas no son de estilo, son de
+Esto lo firma un abogado en ejercicio. No son reglas de estilo, son de
 responsabilidad profesional.
 
 - **Sin fuente primaria no se publica.** Sentencias verificadas en **CENDOJ**,
   normas en el **BOE** o el **BOJA**, criterios administrativos en su resolución
-  oficial. Una nota de prensa, aunque sea de otro despacho, no basta para
-  publicar: solo sirve para detectar que la novedad existe.
+  oficial. Una nota de prensa, aunque sea de otro despacho, solo sirve para
+  detectar que la novedad existe.
 
   El buscador del CENDOJ responde por GET a:
 
@@ -160,10 +123,3 @@ responsabilidad profesional.
   mismo sentido o es del Pleno, y si es aislada hay que decirlo; una de
   Audiencia o TSJ es el criterio de ese tribunal, no una regla general.
 - Si una novedad deja desfasado un artículo anterior, actualízalo también.
-
-## Pendiente
-
-- Los números de colegiado y las titulaciones del equipo siguen sin constar en
-  el aviso legal: faltan los datos.
-- Hay reseñas y filas del registro de resoluciones en la home que son de
-  ejemplo. Sustituir por datos reales cuando se tengan.
